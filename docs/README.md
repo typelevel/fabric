@@ -56,6 +56,9 @@ For SBT simply include:
 For parsing support include:
 `libraryDependencies += "org.typelevel" %%% "fabric-io" % "$VERSION"`
 
+On the JVM fabric-io parses JSON, YAML, XML, HOCON and Properties. On Scala.js it parses JSON, and on Scala Native
+JSON and Properties.
+
 ### Create
 
 Creating fabric structures with the DSL is very easy:

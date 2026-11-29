@@ -69,6 +69,7 @@ lazy val root = tlCrossRootProject.aggregate(
   core.native,
   io.js,
   io.jvm,
+  io.native,
   reactify.js,
   reactify.jvm,
   reactify.native
@@ -101,7 +102,7 @@ lazy val core = crossProject(JSPlatform, JVMPlatform, NativePlatform)
     }
   )
 
-lazy val io = crossProject(JSPlatform, JVMPlatform)
+lazy val io = crossProject(JSPlatform, JVMPlatform, NativePlatform)
   .crossType(CrossType.Full)
   .settings(
     name := "fabric-io",
