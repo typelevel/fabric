@@ -26,25 +26,45 @@ import fabric.{Arr, Bool, Json, Null, NumDec, NumInt, Obj, Str}
 case class JsonFormatter(config: JsonFormatterConfig) extends Formatter {
   override def format: Format = Format.Json
 
-  def apply(value: Json): String = write(value, 0)
+  def apply(value: Json): String = {
+    val b = new java.lang.StringBuilder
+    write(value, 0, b)
+    b.toString
+  }
 
-  private def write(value: Json, depth: Int): String = value match {
-    case Arr(v, _) =>
-      val content =
-        v.map(value => s"${config.newLine()}${config.indent(depth + 1)}${write(value, depth + 1)}").mkString(",")
-      s"[$content${config.newLine()}${config.indent(depth)}]"
-    case Bool(b, _) => b.toString
-    case Null => "null"
-    case NumInt(n, _) => n.toString
-    case NumDec(n, _) => n.toString()
-    case Obj(map) =>
-      val content = map.toList
-        .map { case (key, value) =>
-          s"${config.newLine()}${config.indent(depth + 1)}${config.encodeString(key)}${config.keyValueSeparator()}${write(value, depth + 1)}"
+  // into one builder, where each level and each entry made a String of its own
+  private def write(value: Json, depth: Int, b: java.lang.StringBuilder): Unit = {
+    value match {
+      case Arr(v, _) =>
+        b.append('[')
+        var first = true
+        v.foreach { value =>
+          b.append(if (first) "" else ",")
+          first = false
+          b.append(config.newLine()).append(config.indent(depth + 1))
+          write(value, depth + 1, b)
         }
-        .mkString(",")
-      s"{$content${config.newLine()}${config.indent(depth)}}"
-    case Str(s, _) => config.encodeString(s)
+        b.append(config.newLine()).append(config.indent(depth)).append(']')
+      case Bool(v, _) => b.append(v)
+      case Null => b.append("null")
+      case NumInt(n, _) => b.append(n)
+      case NumDec(n, _) => b.append(n.toString())
+      case Obj(map) =>
+        b.append('{')
+        var first = true
+        map.foreach { case (key, value) =>
+          b.append(if (first) "" else ",")
+          first = false
+          b.append(config.newLine())
+            .append(config.indent(depth + 1))
+            .append(config.encodeString(key))
+            .append(config.keyValueSeparator())
+          write(value, depth + 1, b)
+        }
+        b.append(config.newLine()).append(config.indent(depth)).append('}')
+      case Str(s, _) => b.append(config.encodeString(s))
+    }
+    ()
   }
 }
 

@@ -136,17 +136,20 @@ object SimpleJsonParser extends FormatParser {
 
     private def string(): String = {
       expect('"')
-      val b = new java.lang.StringBuilder
+      // the words as they stand in the content, unless an escape needs them built
+      var b: java.lang.StringBuilder = null
       var start = offset
       var done = false
+      var result: String = null
       while (!done) {
         if (offset >= content.length) fail("Unterminated string")
         content.charAt(offset) match {
           case '"' =>
-            b.append(content, start, offset)
+            result = if (b == null) content.substring(start, offset) else b.append(content, start, offset).toString
             offset += 1
             done = true
           case '\\' =>
+            if (b == null) b = new java.lang.StringBuilder
             b.append(content, start, offset)
             if (offset + 1 >= content.length) fail("Unterminated escape")
             content.charAt(offset + 1) match {
@@ -173,7 +176,7 @@ object SimpleJsonParser extends FormatParser {
           case _ => offset += 1
         }
       }
-      b.toString
+      result
     }
 
     private def digits(): Unit = {
@@ -198,11 +201,23 @@ object SimpleJsonParser extends FormatParser {
         digits()
         decimal = true
       }
-      val text = content.substring(start, offset)
-      val bd = new java.math.BigDecimal(text)
-      val whole = !decimal || (wholeDecimalsAsInt && (bd.signum() == 0 || bd.stripTrailingZeros().scale() <= 0))
-      if (whole && bd.precision() - bd.scale() <= 19 && bd.toBigInteger.bitLength() < 64) NumInt(bd.longValueExact())
-      else NumDec(BigDecimal.exact(bd))
+      val negative = content.charAt(start) == '-'
+      val first = if (negative) start + 1 else start
+      // an integer of 18 digits or fewer is within Long, read where it stands
+      if (!decimal && offset - first <= 18) {
+        var n = 0L
+        var i = first
+        while (i < offset) {
+          n = n * 10L + (content.charAt(i) - '0')
+          i += 1
+        }
+        NumInt(if (negative) -n else n)
+      } else {
+        val bd = new java.math.BigDecimal(content.substring(start, offset))
+        val whole = !decimal || (wholeDecimalsAsInt && (bd.signum() == 0 || bd.stripTrailingZeros().scale() <= 0))
+        if (whole && bd.precision() - bd.scale() <= 19 && bd.toBigInteger.bitLength() < 64) NumInt(bd.longValueExact())
+        else NumDec(BigDecimal.exact(bd))
+      }
     }
   }
 }

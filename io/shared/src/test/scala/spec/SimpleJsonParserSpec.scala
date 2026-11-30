@@ -77,6 +77,20 @@ class SimpleJsonParserSpec extends AnyWordSpec with Matchers {
       val json = SimpleJsonParser(""" { "a" : [ true , false , null , { } ] } """)
       json should be(obj("a" -> arr(true, false, Null, obj())))
     }
+    "read integers of every length up to Long's as NumInt, read where they stand" in {
+      SimpleJsonParser("0") should be(NumInt(0L))
+      SimpleJsonParser("-0") should be(NumInt(0L))
+      SimpleJsonParser("999999999999999999") should be(NumInt(999999999999999999L))
+      SimpleJsonParser("-999999999999999999") should be(NumInt(-999999999999999999L))
+      SimpleJsonParser("1000000000000000000") should be(NumInt(1000000000000000000L))
+      SimpleJsonParser("9223372036854775807") should be(NumInt(Long.MaxValue))
+      SimpleJsonParser("""{"seq":123456,"at":1764540000000}""") should be(obj("seq" -> 123456L, "at" -> 1764540000000L))
+    }
+    "keep a key given twice where it first stood, with its last value" in {
+      val json = SimpleJsonParser("""{"a": 1, "b": 2, "a": 3}""")
+      json should be(obj("a" -> 3, "b" -> 2))
+      json.asObj.value.keys.toList should be(List("a", "b"))
+    }
     "refuse trailing content" in {
       an[RuntimeException] should be thrownBy SimpleJsonParser("1 2")
     }
