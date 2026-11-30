@@ -51,10 +51,10 @@ The focus of this project is minimalism and flexibility. To that end, the featur
 ### Setup
 
 For SBT simply include:
-`libraryDependencies += "org.typelevel" %%% "fabric-core" % "1.30.6"`
+`libraryDependencies += "org.typelevel" %%% "fabric-core" % "1.30.7"`
 
 For parsing support include:
-`libraryDependencies += "org.typelevel" %%% "fabric-io" % "1.30.6"`
+`libraryDependencies += "org.typelevel" %%% "fabric-io" % "1.30.7"`
 
 On the JVM fabric-io parses JSON, YAML, XML, HOCON and Properties. On Scala.js it parses JSON, and on Scala Native
 JSON and Properties.
