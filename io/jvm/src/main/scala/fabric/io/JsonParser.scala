@@ -23,8 +23,8 @@ package fabric.io
 
 import fabric.Json
 
-import java.io.File
-import java.nio.file.Path
+import java.io.{File, InputStream}
+import java.nio.file.{Files, Path}
 import scala.io.Source
 
 /**
@@ -41,6 +41,17 @@ object JsonParser extends MultiFormatParser {
   }
 
   def lines(path: Path): List[Json] = lines(path.toFile)
+
+  /**
+    * Reads a file with one JSON value per line as it is iterated, where `lines` holds every value at once and throws on
+    * the first bad line. The file is closed after the last line; close the result to stop before it.
+    */
+  def stream(path: Path): JsonLines = new JsonLines(Files.newInputStream(path), closeInput = true)
+
+  /**
+    * Reads one JSON value per line from the input as it is iterated. The input is left open.
+    */
+  def stream(input: InputStream): JsonLines = new JsonLines(input, closeInput = false)
 
   def apply(file: File, format: Format): Json = apply(Source.fromFile(file, "UTF-8"), format)
   def apply(path: Path, format: Format): Json = apply(Source.fromFile(path.toFile, "UTF-8"), format)

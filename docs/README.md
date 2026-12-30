@@ -130,6 +130,18 @@ import fabric.io._
 val value = JsonParser("""{"name": "John Doe", "age": 21}""", Format.Json)
 ```
 
+On the JVM and Scala Native, `JsonParser.stream` reads JSON Lines (one value per line) from a `Path` or an `InputStream`
+as you iterate, one line at a time. A bad line is a `Failure`, and the lines after it are still read:
+
+```scala
+import scala.util.{Failure, Success}
+
+JsonParser.stream(java.nio.file.Path.of("people.jsonl")).foreach {
+  case Success(json) => println(json)
+  case Failure(error) => println(s"Skipped: ${error.getMessage}")
+}
+```
+
 ### Formatting
 
 Taking an existing value and formatting it for output as JSON:
