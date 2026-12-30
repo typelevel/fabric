@@ -70,6 +70,10 @@ val jlineVersion: String = "3.30.15"
 
 val jsoupVersion: String = "1.24.1"
 
+// The Scala 3 compiler brings in JLine, both through mdoc and through Scala Native's compiler plugin
+val jlineOverrides: Seq[ModuleID] =
+  Seq("jline-reader", "jline-terminal", "jline-terminal-jni", "jline-native").map("org.jline" % _ % jlineVersion)
+
 lazy val root = tlCrossRootProject.aggregate(
   core.js,
   core.jvm,
@@ -108,6 +112,7 @@ lazy val core = crossProject(JSPlatform, JVMPlatform, NativePlatform)
       )
     }
   )
+  .nativeSettings(dependencyOverrides ++= jlineOverrides)
 
 lazy val io = crossProject(JSPlatform, JVMPlatform, NativePlatform)
   .crossType(CrossType.Full)
@@ -131,6 +136,7 @@ lazy val io = crossProject(JSPlatform, JVMPlatform, NativePlatform)
       "com.typesafe" % "config" % typesafeConfigVersion
     )
   )
+  .nativeSettings(dependencyOverrides ++= jlineOverrides)
   .dependsOn(core)
 
 lazy val reactify = crossProject(JSPlatform, JVMPlatform, NativePlatform)
@@ -144,6 +150,7 @@ lazy val reactify = crossProject(JSPlatform, JVMPlatform, NativePlatform)
       "org.scalatestplus" %%% "scalacheck-1-18" % scalaCheckVersion % Test
     )
   )
+  .nativeSettings(dependencyOverrides ++= jlineOverrides)
   .dependsOn(core)
 
 lazy val bench = project
@@ -168,12 +175,9 @@ lazy val docs = project
     mdocOut := file("."),
     dependencyOverrides ++= Seq(
       "io.undertow" % "undertow-core" % undertowVersion,
-      "org.jline" % "jline-reader" % jlineVersion,
-      "org.jline" % "jline-terminal" % jlineVersion,
-      "org.jline" % "jline-terminal-jni" % jlineVersion,
-      "org.jline" % "jline-native" % jlineVersion,
       "org.jsoup" % "jsoup" % jsoupVersion
-    )
+    ),
+    dependencyOverrides ++= jlineOverrides
   )
 
 lazy val util = project.in(file("util"))
