@@ -50,7 +50,7 @@ val scalaCheckVersion: String = "3.2.19.0"
 // Parse module dependencies
 val literallyVersion: String = "1.2.0"
 
-val jacksonVersion: String = "2.21.4"
+val jacksonVersion: String = "2.21.10"
 
 val apacheCommonsTextVersion: String = "1.15.0"
 
@@ -59,9 +59,16 @@ val typesafeConfigVersion: String = "1.4.9"
 val jsoniterJavaVersion: String = "0.9.23"
 
 // Benchmarks
-val circeVersion: String = "0.14.7"
+val circeVersion: String = "0.14.17"
 
 val uPickleVersion: String = "3.3.1"
+
+// Documentation: versions forced over the ones mdoc brings in, which have known vulnerabilities
+val undertowVersion: String = "2.4.4.Final"
+
+val jlineVersion: String = "3.30.15"
+
+val jsoupVersion: String = "1.24.1"
 
 lazy val root = tlCrossRootProject.aggregate(
   core.js,
@@ -158,7 +165,15 @@ lazy val docs = project
   .enablePlugins(MdocPlugin)
   .settings(
     mdocVariables := Map("VERSION" -> version.value),
-    mdocOut := file(".")
+    mdocOut := file("."),
+    dependencyOverrides ++= Seq(
+      "io.undertow" % "undertow-core" % undertowVersion,
+      "org.jline" % "jline-reader" % jlineVersion,
+      "org.jline" % "jline-terminal" % jlineVersion,
+      "org.jline" % "jline-terminal-jni" % jlineVersion,
+      "org.jline" % "jline-native" % jlineVersion,
+      "org.jsoup" % "jsoup" % jsoupVersion
+    )
   )
 
 lazy val util = project.in(file("util"))
