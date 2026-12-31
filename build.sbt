@@ -66,7 +66,7 @@ val uPickleVersion: String = "3.3.1"
 // Documentation: versions forced over the ones mdoc brings in, which have known vulnerabilities
 val undertowVersion: String = "2.4.4.Final"
 
-val jlineVersion: String = "3.30.15"
+val jlineVersion: String = "3.30.17"
 
 val jsoupVersion: String = "1.24.1"
 
